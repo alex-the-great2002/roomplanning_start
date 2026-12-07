@@ -45,7 +45,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: echo "A"
+      - name: Create build folder
+        run: |
+          mkdir -p build/test_data
+          cp room_planning.html build/
+          cp base.css build/
+          curl -s \
+            --data-urlencode "input@script.js" \
+            "https://www.toptal.com/developers/javascript-minifier/api/raw" > build/script.js
+          if [ ! -s build/script.js ]; then
+            echo "Minified script is empty!"
+            exit 1
+          fi
+          cp test.json build/test_data/
+          ls -R build
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: build
+          path: build/
 
   deploy:
     needs: build
