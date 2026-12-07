@@ -19,7 +19,6 @@ jobs:
             exit 1
           fi
           echo "HTML is valid."
-
  test_js:
     runs-on: ubuntu-latest
     steps:
