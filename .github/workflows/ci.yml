@@ -20,11 +20,25 @@ jobs:
           fi
           echo "HTML is valid."
 
-  test_js:
+ test_js:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: echo "A"
+      - name: Validate JavaScript with Toptal minifier
+        run: |
+          curl -s \
+            --data-urlencode "input@script.js" \
+            "https://www.toptal.com/developers/javascript-minifier/api/raw" > minified.js
+          cat minified.js
+          if [ ! -s minified.js ]; then
+            echo "Empty response from minifier service!"
+            exit 1
+          fi
+          if grep -q '^{ *"errors"' minified.js; then
+            echo "JavaScript syntax errors found!"
+            exit 1
+          fi
+          echo "JavaScript is valid."
 
   build:
     needs: [test_html, test_js]
